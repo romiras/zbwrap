@@ -10,7 +10,7 @@ ZBackup is excellent at deduplication and compression but lacks built-in managem
 - **Human-Centric Names**: Automatic enforced naming schema (`YYYY-MM-DD_HHMM-<suffix>.zbk`) for chronological sorting.
 - **Metadata Sidecars**: Every backup is accompanied by a `.meta` JSON file containing MIME types, user descriptions, and success status.
 - **Deep Inspection**: A `sync` command that can retroactively generate missing metadata and "deeply" sniff MIME types by restoring and probing archive headers.
-- **JSON Support**: Machine-readable output mode (`--json`) for automation.
+- **Multiple Output Modes**: Choose between human-readable text, machine-readable JSON, or silent output for automation.
 
 ## Prerequisites
 
@@ -68,6 +68,31 @@ zbwrap sync my-backups --deep
 - **Registry**: Stored at `~/.config/zbwrap/registry.json`.
 - **Sidecars**: Metadata is stored alongside backups as `<filename>.zbk.meta`.
 - **Logic**: Built with a hexagonal (ports and adapters) architecture to separate core logic from the CLI and ZBackup execution.
+
+## Configuration & Flag Handling
+
+`zbwrap` distinguishes between **command-specific flags** and **global settings**.
+
+### Global Flags
+These flags are available for all commands and control the overall behavior of `zbwrap`:
+- `--output <format>, -o <format>`: Sets the output format.
+  - `text`: (Default) Human-readable, verbose output.
+  - `json`: Machine-readable JSON output. Suppresses all other logging.
+  - `silent`: No output unless an error occurs. Critical for scripting.
+
+### Command-Specific Flags
+These are CLI-level arguments applied to a single operation:
+- `--suffix, --description`: Applied only to the current `backup` operation.
+- `--deep`: Toggles expensive MIME-sniffing during `sync`.
+
+### Persistent Registry Settings
+Stored in `~/.config/zbwrap/registry.json` and managed via `Viper`:
+- `zbackup_path`: The absolute path to the `zbackup` binary.
+- `encryption`: Configures global encryption settings (e.g., `password-file` and its path).
+- `repositories`: A map of logical aliases to physical filesystem paths.
+
+### Flag Translation
+One of `zbwrap`'s primary roles is translating registry state into the appropriate flags for the underlying `zbackup` process. For example, if a `password-file` is configured in the registry, `zbwrap` automatically injects the `--password-file` flag into every `backup` or `restore` call, relieving the user from manual flag management.
 
 ## License
 

@@ -36,15 +36,19 @@ var backupCmd = &cobra.Command{
 
 		runner := services.NewBackupRunner(registry)
 
-		fmt.Printf("Starting backup for alias: %s (%s)\n", repoAlias, repoPath)
+		if outputFormat == "text" {
+			fmt.Printf("Starting backup for alias: %s (%s)\n", repoAlias, repoPath)
+		}
 
 		// Stream from stdin to zbackup
-		if err := runner.Backup(repoPath, backupSuffix, backupDescription, os.Stdin); err != nil {
+		if err := runner.Backup(repoPath, backupSuffix, backupDescription, os.Stdin, outputFormat); err != nil {
 			fmt.Fprintf(os.Stderr, "Backup failed: %v\n", err)
 			os.Exit(1)
 		}
 
-		fmt.Println("Backup completed successfully.")
+		if outputFormat == "text" {
+			fmt.Println("Backup completed successfully.")
+		}
 	},
 }
 

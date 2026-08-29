@@ -7,6 +7,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
+var outputFormat string
+
 var rootCmd = &cobra.Command{
 	Use:   "zbwrap",
 	Short: "zbwrap is a stateful management layer for ZBackup",
@@ -27,5 +29,6 @@ func Execute() {
 }
 
 func init() {
+	rootCmd.PersistentFlags().StringVarP(&outputFormat, "output", "o", "text", "output format (text, json, silent)")
 	// Define flags and configuration settings.
 }

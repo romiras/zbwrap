@@ -26,7 +26,7 @@ func NewBackupRunner(registry *registries.LocalRegistry) *BackupRunner {
 }
 
 // Backup performs a backup operation
-func (r *BackupRunner) Backup(repoPath, suffix, description string, reader io.Reader) error {
+func (r *BackupRunner) Backup(repoPath, suffix, description string, reader io.Reader, outputMode string) error {
 	// 1. Generate filename
 	timestamp := time.Now().Format("2006-01-02_1504")
 	filename := fmt.Sprintf("%s-%s.zbk", timestamp, suffix)
@@ -63,6 +63,10 @@ func (r *BackupRunner) Backup(repoPath, suffix, description string, reader io.Re
 		args = append([]string{"--non-encrypted"}, args...)
 	}
 
+	if outputMode == "silent" {
+		args = append(args, "--silent")
+	}
+
 	// Determine zbackup binary path
 	zbackupPath := r.registry.ZBackupPath
 	if zbackupPath == "" {
@@ -71,7 +75,12 @@ func (r *BackupRunner) Backup(repoPath, suffix, description string, reader io.Re
 
 	cmd := exec.Command(zbackupPath, args...)
 	cmd.Stdin = combinedReader
-	cmd.Stderr = os.Stderr // Pipe stderr to our stderr for visibility
+
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	if outputMode == "text" {
+		cmd.Stderr = io.MultiWriter(os.Stderr, &stderr)
+	}
 
 	// 4. Create metadata sidecar (temporarily, will be kept on success)
 	meta := MetadataSidecar{
@@ -96,9 +105,8 @@ func (r *BackupRunner) Backup(repoPath, suffix, description string, reader io.Re
 	if err := cmd.Run(); err != nil {
 		// Cleanup metadata on failure
 		os.Remove(metaPath)
-		// Also cleanup the partial .zbk file if it exists?
-		// ZBackup might leave it. Spec says "Clean up .meta on zbackup failure."
-		return fmt.Errorf("zbackup failed: %w", err)
+		// TODO: Also cleanup the partial .zbk file if it exists? ZBackup might leave it. Spec says "Clean up .meta on zbackup failure."
+		return fmt.Errorf("zbackup failed: %w\n--- zbackup stderr ---\n%s", err, stderr.String())
 	}
 
 	return nil
