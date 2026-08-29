@@ -14,7 +14,7 @@ ZBackup is excellent at deduplication and compression but lacks built-in managem
 
 ## Prerequisites
 
-- **Go**: Version 1.20 or higher.
+- **Go**: Version 1.26 or higher.
 - **ZBackup**: Must be installed and available in your `PATH` or configured in the registry.
 - **file**: Used for robust MIME type detection.
 

@@ -8,8 +8,8 @@ You are a short-lived coding agent on this repo. Context is limited; follow this
 
 ## Stack and constraints
 
-- **Go 1.20** (Linux). Module: `zbwrap` in `go.mod`.
-- **Do not upgrade** `spf13/cobra` or `spf13/viper` past the versions pinned in `go.mod`. Newer releases need Go 1.21+ (`slices` / `log/slog`) and will break this environment.
+- **Go 1.26** (Linux). Module: `zbwrap` in `go.mod`.
+- Viper decode hooks use `github.com/go-viper/mapstructure/v2`, not `github.com/mitchellh/mapstructure`.
 - External tools: `zbackup` (typically `/usr/bin/zbackup`), and `file` for MIME detection.
 - Related: [zbackup-tar](https://github.com/davidbartonau/zbackup-tar).
 
@@ -64,6 +64,6 @@ make fmt
 
 ## Out of scope
 
-- Dependency upgrades that require Go newer than 1.20.
+- Unilateral Go or dependency upgrades without checking `go.mod`.
 - Drive-by refactors or files outside the current task.
 - Unilateral changes to hexagonal package boundaries.
