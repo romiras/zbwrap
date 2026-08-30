@@ -10,6 +10,7 @@ ZBackup is excellent at deduplication and compression but lacks built-in managem
 - **Human-Centric Names**: Automatic enforced naming schema (`YYYY-MM-DD_HHMM-<suffix>.zbk`) for chronological sorting.
 - **Metadata Sidecars**: Every backup is accompanied by a `.meta` JSON file containing MIME types, user descriptions, and success status.
 - **Deep Inspection**: A `sync` command that can retroactively generate missing metadata and "deeply" sniff MIME types by restoring and probing archive headers.
+- **Backup inventory**: An `inspect` command that walks a backups directory, runs `zbackup inspect deep` on each `.zbk` file, and reports listed bundle-file footprint plus the largest backups.
 - **Multiple Output Modes**: Choose between human-readable text, machine-readable JSON, or silent output for automation.
 
 ## Prerequisites
@@ -63,6 +64,13 @@ If you have old backups created via raw `zbackup`:
 zbwrap sync my-backups --deep
 ```
 
+### 6. Inventory a backups tree
+Walk nested `.zbk` files and summarize listed bundle files on disk (not unique chunks). Repository root is auto-detected from `bundles/` and `index/` unless you pass `--repo`:
+```bash
+zbwrap inspect /path/to/backup/repo/backups --non-encrypted
+zbwrap inspect /path/to/backup/repo/backups -j
+```
+
 ## Architecture
 
 - **Registry**: Stored at `~/.config/zbwrap/registry.json`.
@@ -84,6 +92,7 @@ These flags are available for all commands and control the overall behavior of `
 These are CLI-level arguments applied to a single operation:
 - `--suffix, --description`: Applied only to the current `backup` operation.
 - `--deep`: Toggles expensive MIME-sniffing during `sync`.
+- `--repo, --non-encrypted, --password-file, --json`: Applied to `inspect`. Unlike `backup`/`sync`, `inspect` takes a backups directory path and does not read encryption from the registry.
 
 ### Persistent Registry Settings
 Stored in `~/.config/zbwrap/registry.json` and managed via `Viper`:

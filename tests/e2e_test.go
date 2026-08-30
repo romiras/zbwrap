@@ -115,7 +115,7 @@ func TestE2E_Backup_MimeTypes(t *testing.T) {
 
 			// Clean previous backups to easy find the new one (or rely on suffix)
 
-			err := runner.Backup(repoDir, suffix, desc, bytes.NewReader(inputData))
+			err := runner.Backup(repoDir, suffix, desc, bytes.NewReader(inputData), "text")
 			assert.NoError(t, err)
 
 			// Find the generated .zbk.meta file
